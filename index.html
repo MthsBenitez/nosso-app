@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Nosso App</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#fb7185">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Nosso App">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/833/833472.png">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -64,9 +70,15 @@
 
         .font-journal { font-family: 'Poppins', sans-serif; }
 
-        .custom-heart-marker { display: flex; justify-content: center; align-items: center; background: none; border: none; cursor: pointer; pointer-events: auto !important; z-index: 1000 !important;}
-        .custom-heart-marker i { color: var(--brand); font-size: 28px; filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.3)); transition: transform 0.2s; pointer-events: none !important; }
-        .custom-heart-marker:hover i { transform: scale(1.2); color: var(--brand-dark); }
+        .custom-heart-marker { display: flex; justify-content: center; align-items: center; background: none; border: none; cursor: pointer; pointer-events: auto !important; z-index: 1000 !important; position: relative; }
+        .custom-heart-marker .heart-wrap { position: relative; display: flex; align-items: center; justify-content: center; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none !important; }
+        .custom-heart-marker i.heart-icon { color: var(--brand); font-size: 28px; filter: drop-shadow(0px 4px 5px rgba(0,0,0,0.3)); transition: transform 0.25s, color 0.2s; pointer-events: none !important; }
+        .custom-heart-marker:hover .heart-wrap, .custom-heart-marker:active .heart-wrap { transform: scale(1.22); }
+        .custom-heart-marker:hover i.heart-icon { color: var(--brand-dark); }
+        .custom-heart-marker .heart-aura { position: absolute; inset: -6px; border-radius: 9999px; background: var(--brand); opacity: 0.25; animation: heartAuraPulse 2s ease-in-out infinite; pointer-events: none !important; }
+        .custom-heart-marker .heart-photo-badge { position: absolute; top: -5px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9999px; background: #ffffff; color: var(--brand-dark); border: 2px solid var(--brand); font-size: 10px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.25); pointer-events: none !important; }
+        html.dark .custom-heart-marker .heart-photo-badge { background: #0f172a; color: #ffffff; }
+        @keyframes heartAuraPulse { 0%, 100% { transform: scale(0.95); opacity: 0.28; } 50% { transform: scale(1.32); opacity: 0.08; } }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -117,12 +129,12 @@
 <body class="flex flex-col h-[100dvh] text-slate-800 dark:text-slate-100 antialiased overflow-hidden relative bg-slate-50 dark:bg-slate-900 transition-colors touch-manipulation">
 
     <!-- GLOBAL HEADER (Bells & Settings) -->
-    <div id="global-actions" class="fixed top-4 right-4 z-[600] flex gap-2 pointer-events-auto">
-        <button onclick="openNotifications()" class="glass-panel w-10 h-10 rounded-full shadow-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand transition-colors relative">
+    <div id="global-actions" class="fixed top-3.5 right-3 sm:top-4 sm:right-4 z-[600] flex gap-2 pointer-events-auto">
+        <button onclick="openNotifications()" class="glass-panel w-10 h-10 rounded-full shadow-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand transition-colors relative touch-manipulation">
             <i class="fa-solid fa-bell"></i>
             <span id="globalNotificationBadge" class="hidden absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-800 animate-pulse"></span>
         </button>
-        <button onclick="openSettings()" class="glass-panel w-10 h-10 rounded-full shadow-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand transition-colors">
+        <button onclick="openSettings()" class="glass-panel w-10 h-10 rounded-full shadow-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand transition-colors touch-manipulation">
             <i class="fa-solid fa-gear"></i>
         </button>
     </div>
@@ -226,7 +238,7 @@
             <!-- Grade com todas as abas para fácil acesso -->
             <div class="mb-3 flex items-center justify-between">
                 <h2 class="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Menu Principal</h2>
-                <span class="text-[11px] text-slate-400 font-medium">8 recursos</span>
+                <span class="text-[11px] text-slate-400 font-medium">9 recursos</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -317,6 +329,20 @@
                         <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" id="home-stat-spotify">Sintonia musical</p>
                     </div>
                 </button>
+
+                <!-- 9. Chá de Casa Nova -->
+                <button onclick="switchTab('housewarming')" class="col-span-2 sm:col-span-4 bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 hover:border-amber-400 dark:hover:border-amber-500 flex items-center justify-between gap-3 transition-all text-left group active:scale-[0.99] touch-manipulation">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center text-xl shadow-inner group-hover:scale-110 transition-transform shrink-0">
+                            <i class="fa-solid fa-house-chimney"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">Chá de Casa Nova</h4>
+                            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate" id="home-stat-housewarming">Itens para o nosso novo lar</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300 dark:text-slate-600 group-hover:translate-x-1 transition-transform shrink-0"></i>
+                </button>
             </div>
         </div>
         
@@ -326,46 +352,55 @@
             
             <button onclick="locateUser()" class="absolute bottom-24 right-4 z-[400] w-12 h-12 bg-white dark:bg-slate-800 rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.15)] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand transition-all"><i class="fa-solid fa-location-crosshairs text-xl"></i></button>
 
-            <!-- NOVO CONTAINER UI/UX (Estilo Dynamic Island) - Sem sobreposição com global-actions no celular -->
-            <div class="absolute top-4 sm:top-6 left-3 sm:left-1/2 sm:-translate-x-1/2 w-[calc(100%-108px)] sm:w-[420px] z-[400] flex flex-col gap-2 pointer-events-none">
+            <!-- CONTAINER UI/UX RESPONSIVO (Sem sobreposição com sino/engrenagem no celular) -->
+            <div class="absolute top-3.5 sm:top-6 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-[460px] z-[500] flex flex-col gap-2 pointer-events-none">
                 
-                <!-- Ilha Principal -->
-                <div class="flex items-center justify-between p-2 pl-3 rounded-[28px] shadow-xl border border-white/50 dark:border-slate-700/50 pointer-events-auto bg-white/85 dark:bg-slate-800/85 backdrop-blur-xl">
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-11 h-11 shrink-0 rounded-full bg-gradient-to-tr from-brand to-brand-light text-white flex items-center justify-center shadow-inner">
-                            <i class="fa-solid fa-map-location-dot text-xl"></i>
+                <!-- Linha 1: Ilha do Título (no celular deixa espaço livre à direita pro Sino e Engrenagem) -->
+                <div class="flex items-center justify-between p-1.5 pl-2.5 pr-3 sm:p-2 sm:pl-3 rounded-[28px] shadow-xl border border-white/50 dark:border-slate-700/50 pointer-events-auto bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl mr-[96px] sm:mr-0">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-full bg-gradient-to-tr from-brand to-brand-light text-white flex items-center justify-center shadow-inner">
+                            <i class="fa-solid fa-map-location-dot text-base sm:text-xl"></i>
                         </div>
-                        <div class="flex flex-col min-w-0 pr-2">
-                            <div class="flex items-center gap-2">
-                                <h1 class="text-sm font-black text-slate-800 dark:text-white leading-none tracking-tight">Nosso Mapa</h1>
-                                <span class="bg-brand/10 text-brand text-[10px] font-bold px-2 py-0.5 rounded-full border border-brand/20 shadow-sm flex items-center gap-1"><i class="fa-solid fa-heart"></i> <span id="mapHeartCounter">0</span></span>
+                        <div class="flex flex-col min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h1 class="text-xs sm:text-sm font-black text-slate-800 dark:text-white leading-none tracking-tight whitespace-nowrap">Nosso Mapa</h1>
+                                <span class="bg-brand/10 text-brand text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-brand/20 shadow-sm flex items-center gap-1 shrink-0"><i class="fa-solid fa-heart text-[9px]"></i> <span id="mapHeartCounter">0</span></span>
                             </div>
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate mt-1"><span class="logged-user-name font-bold text-brand"></span>, para onde vamos?</p>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5"><span class="logged-user-name font-bold text-brand"></span>, para onde vamos?</p>
                         </div>
                     </div>
                     
-                    <div class="flex items-center gap-1 pr-1 shrink-0">
-                        <button onclick="toggleWishlist()" class="w-10 h-10 rounded-full bg-slate-100/50 dark:bg-slate-700/50 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand hover:bg-brand-light/30 transition-colors" title="Lugares para Ir">
+                    <div class="hidden sm:flex items-center gap-1 pr-1 shrink-0">
+                        <button onclick="toggleWishlist()" class="w-10 h-10 rounded-full bg-slate-100/70 dark:bg-slate-700/70 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand hover:bg-brand-light/30 transition-colors touch-manipulation" title="Lugares para Ir">
                             <i class="fa-solid fa-plane-departure text-sm"></i>
                         </button>
-                        <button onclick="toggleMenu()" class="w-10 h-10 rounded-full bg-slate-100/50 dark:bg-slate-700/50 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand hover:bg-brand-light/30 transition-colors" title="Álbum">
+                        <button onclick="toggleMenu()" class="w-10 h-10 rounded-full bg-slate-100/70 dark:bg-slate-700/70 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-brand hover:bg-brand-light/30 transition-colors touch-manipulation" title="Álbum">
                             <i class="fa-solid fa-images text-sm"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Barra de Pesquisa Integrada -->
-                <div class="flex items-center px-5 py-3.5 rounded-3xl shadow-lg border border-white/50 dark:border-slate-700/50 pointer-events-auto transition-all focus-within:ring-2 focus-within:ring-brand/50 bg-white/85 dark:bg-slate-800/85 backdrop-blur-xl mt-1">
-                    <i class="fa-solid fa-magnifying-glass text-brand/60 mr-3 text-sm"></i>
-                    <input type="text" id="mapSearchInput" placeholder="Buscar cidade ou lugar..." class="w-full bg-transparent border-none focus:outline-none text-sm text-slate-800 dark:text-white placeholder-slate-400 font-bold" onkeyup="if(event.key === 'Enter') searchMapLocation()">
-                    <button onclick="searchMapLocation()" class="ml-2 bg-brand text-white w-8 h-8 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-md"><i class="fa-solid fa-arrow-right text-xs"></i></button>
+                <!-- Linha 2: Barra de Pesquisa + Botões Avião e Álbum dedicados no Mobile -->
+                <div class="flex items-center gap-2 pointer-events-auto">
+                    <div class="flex-1 flex items-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-3xl shadow-lg border border-white/50 dark:border-slate-700/50 transition-all focus-within:ring-2 focus-within:ring-brand/50 bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl min-w-0">
+                        <i class="fa-solid fa-magnifying-glass text-brand/60 mr-2.5 text-xs sm:text-sm shrink-0"></i>
+                        <input type="text" id="mapSearchInput" placeholder="Buscar cidade ou lugar..." class="w-full min-w-0 bg-transparent border-none focus:outline-none text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 font-bold" onkeyup="if(event.key === 'Enter') searchMapLocation()">
+                        <button onclick="searchMapLocation()" class="ml-1.5 bg-brand text-white w-8 h-8 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-md shrink-0 touch-manipulation"><i class="fa-solid fa-arrow-right text-xs"></i></button>
+                    </div>
+
+                    <button onclick="toggleWishlist()" class="sm:hidden w-11 h-11 rounded-2xl bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 shadow-lg flex items-center justify-center text-brand active:scale-95 transition-transform shrink-0 touch-manipulation" title="Lugares para Ir">
+                        <i class="fa-solid fa-plane-departure text-base"></i>
+                    </button>
+                    <button onclick="toggleMenu()" class="sm:hidden w-11 h-11 rounded-2xl bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 shadow-lg flex items-center justify-center text-brand active:scale-95 transition-transform shrink-0 touch-manipulation" title="Álbum">
+                        <i class="fa-solid fa-images text-base"></i>
+                    </button>
                 </div>
                 
                 <!-- Resultados da busca -->
-                <div id="mapSearchResults" class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden max-h-56 overflow-y-auto hidden flex-col border border-slate-100 dark:border-slate-700 pointer-events-auto mt-1"></div>
+                <div id="mapSearchResults" class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden max-h-56 overflow-y-auto hidden flex-col border border-slate-100 dark:border-slate-700 pointer-events-auto"></div>
             </div>
 
-            <div id="helpToast" class="absolute top-48 left-1/2 -translate-x-1/2 z-[400] bg-slate-800 dark:bg-slate-700 text-white px-5 py-2.5 rounded-full shadow-2xl text-xs font-bold opacity-90 transition-opacity duration-500 pointer-events-none whitespace-nowrap"><i class="fa-solid fa-hand-pointer text-brand mr-2"></i>Toque no mapa para salvar uma memória</div>
+            <div id="helpToast" class="absolute top-36 sm:top-44 left-1/2 -translate-x-1/2 z-[400] bg-slate-800 dark:bg-slate-700 text-white px-5 py-2.5 rounded-full shadow-2xl text-xs font-bold opacity-90 transition-opacity duration-500 pointer-events-none whitespace-nowrap"><i class="fa-solid fa-hand-pointer text-brand mr-2"></i>Toque no mapa para salvar uma memória</div>
         </div>
 
         <!-- ABA 2: FILMES -->
@@ -750,6 +785,86 @@
             </div>
         </div>
 
+        <!-- ABA 6.5: CHÁ DE CASA NOVA -->
+        <div id="tab-housewarming" class="absolute inset-0 z-0 opacity-0 pointer-events-none transition-opacity duration-300 flex flex-col pt-4 sm:pt-6 px-3.5 sm:px-4 pb-28 bg-slate-50 dark:bg-slate-900 overflow-y-auto overscroll-contain">
+            <div class="flex flex-col gap-1 mb-4 mt-12 sm:mt-14 pr-24 sm:pr-0 shrink-0">
+                <h1 class="text-2xl font-black text-slate-800 dark:text-white flex items-center gap-2 tracking-tight">
+                    Chá de Casa Nova <i class="fa-solid fa-house-chimney text-amber-500 text-xl"></i>
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tudo que precisamos para montar o nosso novo lar</p>
+            </div>
+
+            <!-- Card de Progresso da Casa Nova -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 mb-4 flex flex-col gap-3 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Progresso do Lar
+                    </span>
+                    <span id="hw-progress-text" class="text-xs font-black text-slate-700 dark:text-slate-200">0 de 0 itens (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="hw-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-brand rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                    <div class="bg-slate-50 dark:bg-slate-900/60 p-2 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+                        <span class="text-[10px] text-slate-400 font-bold block">Faltam</span>
+                        <b class="text-sm text-rose-500" id="hw-pending-count">0</b>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-900/60 p-2 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+                        <span class="text-[10px] text-slate-400 font-bold block">Já Temos</span>
+                        <b class="text-sm text-emerald-500" id="hw-done-count">0</b>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-900/60 p-2 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+                        <span class="text-[10px] text-slate-400 font-bold block">Est. Faltando</span>
+                        <b class="text-xs sm:text-sm text-slate-700 dark:text-slate-200" id="hw-est-total">R$ 0</b>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de Novo Item para Casa Nova -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 mb-4 flex flex-col gap-3 shrink-0">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="hw-item-name" placeholder="O que precisamos? (Ex: Jogo de panelas, Sofá...)" class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-900 dark:text-white text-sm font-medium" onkeyup="if(event.key === 'Enter') addHousewarmingItem()">
+                    <select id="hw-item-category" class="sm:w-40 px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-900 dark:text-white text-xs font-bold">
+                        <option value="cozinha">Cozinha</option>
+                        <option value="sala">Sala</option>
+                        <option value="quarto">Quarto</option>
+                        <option value="banheiro">Banheiro</option>
+                        <option value="lavanderia">Lavanderia</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="hw-item-priority" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-900 dark:text-white text-xs font-bold">
+                        <option value="normal">Prioridade: Desejável</option>
+                        <option value="alta">Prioridade: Essencial</option>
+                    </select>
+                    <input type="number" id="hw-item-price" step="0.01" placeholder="Valor est. R$ (opcional)" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-900 dark:text-white text-xs font-medium">
+                </div>
+                <input type="text" id="hw-item-note" placeholder="Observação, cor, medida ou loja (opcional)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-900 dark:text-white text-xs font-medium" onkeyup="if(event.key === 'Enter') addHousewarmingItem()">
+                <button onclick="addHousewarmingItem()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3.5 rounded-2xl shadow-md transition-transform active:scale-[0.98] flex items-center justify-center gap-2 text-sm touch-manipulation">
+                    <i class="fa-solid fa-plus"></i> Adicionar para Casa Nova
+                </button>
+            </div>
+
+            <!-- Busca e Filtros -->
+            <div class="flex flex-col gap-2.5 mb-4 shrink-0">
+                <div class="relative flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 text-xs"></i>
+                    <input type="text" id="hw-search-input" placeholder="Buscar item, cômodo ou observação..." oninput="renderHousewarmingList()" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-brand shadow-sm">
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button onclick="setHwFilter('all')" id="hw-filter-all" class="px-3.5 py-1.5 rounded-full bg-brand text-white text-xs font-bold shadow-sm whitespace-nowrap transition-colors touch-manipulation">Todos</button>
+                    <button onclick="setHwFilter('pending')" id="hw-filter-pending" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap transition-colors touch-manipulation">Faltam</button>
+                    <button onclick="setHwFilter('done')" id="hw-filter-done" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap transition-colors touch-manipulation">Já Temos</button>
+                    <button onclick="setHwFilter('alta')" id="hw-filter-alta" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap transition-colors touch-manipulation">Essenciais</button>
+                </div>
+            </div>
+
+            <!-- Lista Agrupada por Cômodo -->
+            <div id="housewarmingList" class="flex flex-col gap-5 pb-10"></div>
+        </div>
+
         <!-- ABA 7: SPOTIFY -->
         <div id="tab-spotify" class="absolute inset-0 z-0 opacity-0 pointer-events-none transition-all duration-500 flex flex-col pt-6 px-4 pb-28 bg-slate-900 overflow-y-auto overflow-x-hidden">
             <!-- Fundo Animado Bonito -->
@@ -940,42 +1055,47 @@
     <!-- MENU GAVETA (BOTTOM SHEET) PARA AS OUTRAS ABAS -->
     <div id="moreMenuModal" class="hidden fixed inset-0 z-[450] flex flex-col justify-end">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeMoreMenu()"></div>
-        <div class="relative bg-slate-50 dark:bg-slate-900 w-full rounded-t-3xl flex flex-col slide-up shadow-[0_-10px_40px_rgba(0,0,0,0.2)] border-t border-slate-200 dark:border-slate-800 p-6 pb-safe pb-24">
+        <div class="relative bg-slate-50 dark:bg-slate-900 w-full rounded-t-3xl flex flex-col slide-up shadow-[0_-10px_40px_rgba(0,0,0,0.2)] border-t border-slate-200 dark:border-slate-800 p-6 pb-safe pb-24 max-h-[82dvh] overflow-y-auto no-scrollbar">
             
-            <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-6"></div>
+            <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-6 shrink-0"></div>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-lg text-slate-800 dark:text-white">Mais Módulos</h3>
                 <button onclick="switchTab('home')" class="text-xs font-bold text-brand hover:underline flex items-center gap-1"><i class="fa-solid fa-house"></i> Ir para o Início</button>
             </div>
             
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <button onclick="switchTab('shows')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors">
+                <button onclick="switchTab('shows')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors touch-manipulation">
                     <div class="w-12 h-12 rounded-full bg-violet-50 dark:bg-violet-900/30 text-violet-500 flex items-center justify-center text-xl"><i class="fa-solid fa-tv"></i></div>
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Séries</span>
                 </button>
 
-                <button onclick="switchTab('calendar')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors">
+                <button onclick="switchTab('calendar')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors touch-manipulation">
                     <div class="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-500 flex items-center justify-center text-xl"><i class="fa-solid fa-calendar-days"></i></div>
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Agenda</span>
                 </button>
                 
-                <button onclick="switchTab('time')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors">
+                <button onclick="switchTab('time')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors touch-manipulation">
                     <div class="w-12 h-12 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-500 flex items-center justify-center text-xl"><i class="fa-solid fa-clock"></i></div>
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Nosso Tempo</span>
                 </button>
 
-                <button onclick="switchTab('shopping')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors">
+                <button onclick="switchTab('shopping')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors touch-manipulation">
                     <div class="w-12 h-12 rounded-full bg-orange-50 dark:bg-orange-900/30 text-orange-500 flex items-center justify-center text-xl"><i class="fa-solid fa-cart-shopping"></i></div>
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Lista de Compras</span>
                 </button>
 
-                <button onclick="switchTab('spotify')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors">
+                <button onclick="switchTab('housewarming')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-amber-400 transition-colors touch-manipulation">
+                    <div class="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center text-xl"><i class="fa-solid fa-house-chimney"></i></div>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 text-center">Chá de Casa Nova</span>
+                </button>
+
+                <button onclick="switchTab('spotify')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors touch-manipulation">
                     <div class="w-12 h-12 rounded-full bg-green-50 dark:bg-green-900/30 text-green-500 flex items-center justify-center text-xl"><i class="fa-brands fa-spotify"></i></div>
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Spotify Match</span>
                 </button>
 
-                <button onclick="switchTab('home')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-2 hover:border-brand transition-colors">
-                    <div class="w-12 h-12 rounded-full bg-brand/10 text-brand flex items-center justify-center text-xl"><i class="fa-solid fa-house"></i></div>
+                <button onclick="switchTab('home')" class="col-span-2 sm:col-span-3 bg-white dark:bg-slate-800 p-3.5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-center gap-2 hover:border-brand transition-colors touch-manipulation">
+                    <div class="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center text-sm"><i class="fa-solid fa-house"></i></div>
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Menu Inicial</span>
                 </button>
             </div>
@@ -1019,7 +1139,7 @@
     <!-- Modais de Configurações Globais -->
     <div id="settingsModal" class="hidden fixed inset-0 z-[1050] flex flex-col justify-end md:justify-center items-center p-4">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeSettings()"></div>
-        <div class="relative bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl flex flex-col slide-up shadow-2xl p-6 border border-slate-800">
+        <div class="relative bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl flex flex-col slide-up shadow-2xl p-6 border border-slate-800 max-h-[88dvh] overflow-y-auto overscroll-contain no-scrollbar pb-safe">
             <div class="flex justify-between items-center mb-6">
                 <h2 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">Configurações <i class="fa-solid fa-gear text-brand"></i></h2>
                 <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200"><i class="fa-solid fa-xmark"></i></button>
@@ -1045,9 +1165,37 @@
                     </label>
                 </div>
                 
-                <button onclick="requestNotificationPermission()" class="w-full text-brand hover:text-brand-dark bg-brand-light/20 hover:bg-brand-light/40 text-sm font-semibold flex items-center justify-center gap-2 py-3 rounded-xl transition-colors border border-brand/20">
-                    <i class="fa-solid fa-bell"></i> Ativar Notificações no Celular
+                <button onclick="requestNotificationPermission()" class="w-full text-brand hover:text-brand-dark bg-brand-light/20 hover:bg-brand-light/40 text-sm font-semibold flex items-center justify-center gap-2 py-3 rounded-xl transition-colors border border-brand/20 touch-manipulation">
+                    <i class="fa-solid fa-bell"></i> Ativar Notificações do Navegador
                 </button>
+
+                <!-- Push mesmo com site 100% fechado via ntfy -->
+                <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-mobile-screen-button text-brand"></i> Notificação com Site Fechado
+                        </span>
+                        <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">ntfy.sh</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Para receber popup mesmo com o navegador fechado: instale o app gratuito <b>ntfy</b> no celular e assine o seu canal abaixo.
+                    </p>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="ntfyTopicInput" placeholder="Canal secreto (ex: nosso-lar-123)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-white focus:outline-none focus:border-brand">
+                        <button onclick="generateNtfyTopic()" class="px-2.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold hover:opacity-80 touch-manipulation" title="Gerar Canal Aleatório"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                        <button onclick="saveNtfyTopic()" class="px-3 py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-dark touch-manipulation">Salvar</button>
+                    </div>
+                    <div id="myNtfyChannelBox" class="hidden flex-col gap-2 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">Seu canal no app ntfy:</span>
+                            <button onclick="copyMyNtfyChannel()" class="text-[11px] font-bold text-brand hover:underline flex items-center gap-1 touch-manipulation"><i class="fa-regular fa-copy"></i> Copiar</button>
+                        </div>
+                        <p id="myNtfyChannelDisplay" class="text-xs font-black text-slate-800 dark:text-white break-all"></p>
+                        <button onclick="testMyNtfyPush()" class="w-full py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-transform touch-manipulation">
+                            <i class="fa-solid fa-paper-plane"></i> Testar Notificação no Celular
+                        </button>
+                    </div>
+                </div>
 
                 <button onclick="logout()" class="w-full text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold flex items-center justify-center gap-2 py-3 rounded-xl transition-colors border border-slate-200 dark:border-slate-700">
                     <i class="fa-solid fa-right-from-bracket"></i> Trocar de Usuário
@@ -1073,6 +1221,12 @@
                     <div id="partnerPresenceStatus" class="flex items-center gap-2 w-full justify-center">
                         <i class="fa-solid fa-spinner fa-spin text-slate-400"></i> <span class="text-sm font-medium text-slate-500">Verificando status...</span>
                     </div>
+                </div>
+
+                <!-- Últimas Inclusões do Parceiro -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 ml-1"><i class="fa-solid fa-bolt text-brand mr-1"></i> Inclusões do Parceiro</h4>
+                    <div id="notif-partner-feed" class="flex flex-col gap-2"></div>
                 </div>
 
                 <!-- Avaliações Pendentes -->
@@ -1115,12 +1269,12 @@
     <div id="memoryPanel" class="hidden fixed bottom-0 left-0 right-0 md:bottom-auto md:top-0 md:right-0 md:left-auto w-full md:w-[400px] h-[85vh] md:h-[100dvh] bg-white dark:bg-slate-900 md:rounded-l-2xl rounded-t-3xl shadow-2xl z-[1000] flex flex-col slide-up transition-transform duration-300">
         <div class="flex justify-between items-center p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
             <h2 id="panelTitle" class="text-xl font-bold text-slate-800 dark:text-white">Nova Memória</h2>
-            <button onclick="closePanel()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center">
+            <button onclick="closePanel()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center touch-manipulation">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         
-        <div class="p-6 flex-1 overflow-y-auto no-scrollbar pb-24">
+        <div class="p-6 flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-24">
             <form id="memoryForm" class="hidden flex-col gap-4">
                 <input type="hidden" id="latInput">
                 <input type="hidden" id="lngInput">
@@ -1133,16 +1287,17 @@
                     <input type="date" id="dateInput" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-800 dark:text-white">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Nossa Foto</label>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Nossas Fotos</label>
                     <div class="relative w-full h-40 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer overflow-hidden group" onclick="document.getElementById('photoInput').click()">
-                        <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="previewMapImage(event)">
+                        <input type="file" id="photoInput" accept="image/*" multiple class="hidden" onchange="previewMapImage(event)">
                         <div id="uploadPlaceholder" class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
                             <i class="fa-solid fa-camera text-3xl mb-2"></i>
-                            <span class="text-sm font-medium">Toque para anexar</span>
+                            <span class="text-sm font-medium">Toque para anexar (1 ou mais fotos)</span>
                         </div>
                         <img id="imagePreview" class="hidden absolute inset-0 w-full h-full object-cover">
+                        <span id="newMemPhotoCountBadge" class="hidden absolute top-2 right-2 bg-brand text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md z-10"></span>
                         <div id="imageOverlay" class="hidden absolute inset-0 bg-black/40 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fa-solid fa-pen"></i> Trocar
+                            <i class="fa-solid fa-pen"></i> Trocar / Adicionar
                         </div>
                     </div>
                 </div>
@@ -1150,24 +1305,37 @@
                     <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Notinha</label>
                     <textarea id="notesInput" rows="3" placeholder="Foi incrível porque..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand bg-slate-50 dark:bg-slate-800 dark:text-white resize-none font-journal text-lg"></textarea>
                 </div>
-                <button type="submit" class="mt-4 w-full bg-brand text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-[0.98] transition-transform">
+                <button type="submit" class="mt-4 w-full bg-brand text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-[0.98] transition-transform touch-manipulation">
                     <i class="fa-solid fa-heart"></i> Salvar Memória no Álbum
                 </button>
             </form>
 
-            <div id="memoryView" class="hidden flex-col gap-5 items-center">
-                <div class="polaroid-frame rotated-right w-full mt-4">
+            <div id="memoryView" class="hidden flex-col gap-4 items-center">
+                <div class="polaroid-frame rotated-right w-full mt-2">
                     <div class="tape"></div>
-                    <div id="viewImageContainer" class="w-full aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 mb-4"></div>
+                    <div id="viewImageContainer" class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 mb-3 select-none"></div>
+                    <div id="viewImageThumbs" class="hidden flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 px-1"></div>
                     <div class="px-2">
-                        <h3 id="viewTitle" class="text-3xl font-journal font-bold text-slate-800 dark:text-slate-200 leading-none"></h3>
-                        <p id="viewDate" class="font-journal text-slate-500 dark:text-slate-400 text-lg mt-1"></p>
-                        <p id="viewNotes" class="font-journal text-slate-700 dark:text-slate-300 leading-tight mt-4 text-xl"></p>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 id="viewTitle" class="text-2xl font-journal font-bold text-slate-800 dark:text-slate-200 leading-tight"></h3>
+                            <span id="viewPhotoCountPill" class="hidden shrink-0 bg-brand/10 text-brand text-[11px] font-bold px-2.5 py-1 rounded-full border border-brand/20"></span>
+                        </div>
+                        <p id="viewDate" class="font-journal text-slate-500 dark:text-slate-400 text-base mt-1"></p>
+                        <p id="viewNotes" class="font-journal text-slate-700 dark:text-slate-300 leading-tight mt-3 text-lg"></p>
                     </div>
                 </div>
 
-                <button onclick="deleteCurrentMemory()" class="mt-6 w-full text-slate-400 hover:text-red-500 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-sm font-semibold flex items-center justify-center gap-2 py-3 rounded-xl transition-colors">
-                    <i class="fa-solid fa-trash-can"></i> Rasgar esta foto
+                <input type="file" id="extraMemoryPhotoInput" accept="image/*" multiple class="hidden" onchange="handleAddExtraPhotoToMemory(event)">
+                <button type="button" onclick="triggerAddExtraPhotoToMemory()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold text-sm flex items-center justify-center gap-2 py-3.5 rounded-xl shadow-md active:scale-[0.98] transition-all touch-manipulation">
+                    <i class="fa-solid fa-camera-retro"></i> Adicionar mais foto neste coração
+                </button>
+
+                <button type="button" id="btnDeleteSinglePhoto" onclick="removeCurrentPhotoFromMemory()" class="hidden w-full text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs font-bold flex items-center justify-center gap-2 py-2.5 rounded-xl transition-colors touch-manipulation">
+                    <i class="fa-solid fa-image"></i> Remover apenas esta foto atual
+                </button>
+
+                <button type="button" onclick="deleteCurrentMemory()" class="w-full text-slate-400 hover:text-red-500 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-sm font-semibold flex items-center justify-center gap-2 py-3 rounded-xl transition-colors touch-manipulation">
+                    <i class="fa-solid fa-trash-can"></i> Apagar memória inteira
                 </button>
             </div>
         </div>
@@ -1241,12 +1409,13 @@
     </div>
 
     <!-- Modal Salvar Item -->
-    <div id="saveItemModal" class="hidden fixed inset-0 z-[1050] flex flex-col justify-end md:justify-center items-center p-4">
+    <div id="saveItemModal" class="hidden fixed inset-0 z-[1050] flex flex-col justify-end md:justify-center items-center p-3 sm:p-4">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeSaveItemModal()"></div>
         
-        <div class="relative bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl flex flex-col slide-up shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto no-scrollbar pb-6 border border-slate-800">
-            <button onclick="closeSaveItemModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 z-20 backdrop-blur-sm"><i class="fa-solid fa-xmark"></i></button>
+        <div class="relative bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl flex flex-col slide-up shadow-2xl overflow-hidden max-h-[88dvh] border border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="closeSaveItemModal()" class="absolute top-3 right-3 z-50 w-10 h-10 rounded-full bg-black/75 text-white border border-white/20 flex items-center justify-center hover:bg-black shadow-lg backdrop-blur-md active:scale-90 transition-transform touch-manipulation" aria-label="Fechar"><i class="fa-solid fa-xmark text-lg"></i></button>
             
+            <div class="flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-6">
             <div id="smHeader" class="w-full h-48 bg-slate-800 relative shrink-0">
                 <img id="smHeroImage" src="" class="w-full h-full object-cover opacity-60">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
@@ -1329,21 +1498,26 @@
                     </div>
                 </div>
 
-                <button onclick="saveItemToList()" class="w-full bg-brand text-white font-bold py-4 rounded-xl shadow-lg active:scale-[0.98] transition-transform text-lg flex items-center justify-center gap-2">
+                <button onclick="saveItemToList()" class="w-full bg-brand text-white font-bold py-4 rounded-xl shadow-lg active:scale-[0.98] transition-transform text-lg flex items-center justify-center gap-2 touch-manipulation">
                     <i class="fa-solid fa-bookmark"></i> Guardar no Acervo
                 </button>
+                <button type="button" onclick="closeSaveItemModal()" class="w-full mt-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 touch-manipulation">
+                    Fechar
+                </button>
+            </div>
             </div>
         </div>
     </div>
 
     <!-- Modal Visualizar Item -->
-    <div id="viewItemModal" class="hidden fixed inset-0 z-[1050] flex flex-col justify-end md:justify-center items-center p-4">
+    <div id="viewItemModal" class="hidden fixed inset-0 z-[1050] flex flex-col justify-end md:justify-center items-center p-3 sm:p-4">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeViewItemModal()"></div>
         
-        <div class="relative bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl flex flex-col slide-up shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto no-scrollbar pb-6 border border-slate-800">
+        <div class="relative bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl flex flex-col slide-up shadow-2xl overflow-hidden max-h-[88dvh] border border-slate-200 dark:border-slate-800">
             
-            <button onclick="closeViewItemModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 z-20 backdrop-blur-sm"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" onclick="closeViewItemModal()" class="absolute top-3 right-3 z-50 w-10 h-10 rounded-full bg-black/75 text-white border border-white/20 flex items-center justify-center hover:bg-black shadow-lg backdrop-blur-md active:scale-90 transition-transform touch-manipulation" aria-label="Fechar"><i class="fa-solid fa-xmark text-lg"></i></button>
             
+            <div class="flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-6">
             <div id="vmHeader" class="w-full h-64 bg-slate-800 relative shrink-0">
                 <img id="vmHeroImage" src="" class="w-full h-full object-cover opacity-60">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
@@ -1439,16 +1613,20 @@
                     <button id="vmMarkWatchedBtn" class="w-full bg-brand text-white py-3.5 rounded-xl font-bold shadow-md hover:bg-brand-dark transition-colors flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> Marcar como Assistido</button>
                 </div>
 
-                <button id="vmDeleteBtn" class="w-full mt-2 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 py-3.5 rounded-xl transition-colors">
+                <button id="vmDeleteBtn" class="w-full mt-2 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 py-3.5 rounded-xl transition-colors touch-manipulation">
                     <i class="fa-solid fa-trash-can"></i> Remover do Acervo
                 </button>
+                <button type="button" onclick="closeViewItemModal()" class="w-full mt-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 touch-manipulation">
+                    Fechar
+                </button>
+            </div>
             </div>
         </div>
     </div>
 
     <!-- Tela do Trailer -->
     <div id="trailerModal" class="hidden fixed inset-0 z-[2000] bg-black/95 flex flex-col items-center justify-center p-4 backdrop-blur-xl">
-        <button onclick="closeTrailer()" class="absolute top-6 right-6 text-white/50 hover:text-white text-4xl transition-colors"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeTrailer()" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-2xl transition-colors touch-manipulation" aria-label="Fechar Trailer"><i class="fa-solid fa-xmark"></i></button>
         <div class="w-full max-w-4xl aspect-video rounded-xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] bg-black border border-white/10">
             <iframe id="trailerIframe" width="100%" height="100%" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         </div>
@@ -1520,7 +1698,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Valor (R$)</label>
-                    <input type="number" id="fin-amount" step="0.01" placeholder="Ex: 150.00" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:border-brand text-sm font-medium">
+                    <input type="number" id="fin-amount" step="0.01" placeholder="Ex: 150.00" oninput="updateFinanceModalPreview()" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:border-brand text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Forma de Pagamento</label>
@@ -1554,8 +1732,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Parcelas</label>
-                    <select id="fin-installments" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:border-brand text-sm font-medium">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Parcelas (Divide o valor)</label>
+                    <select id="fin-installments" onchange="onFinanceInstallmentsChange()" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:border-brand text-sm font-medium">
                         <option value="1">1x (À vista na fatura)</option>
                         <option value="2">2x</option>
                         <option value="3">3x</option>
@@ -1565,6 +1743,25 @@
                         <option value="10">10x</option>
                         <option value="12">12x</option>
                     </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-repeat text-brand text-xs"></i> Fatura Recorrente (Repete o valor cheio)
+                    </label>
+                    <select id="fin-recurrence" onchange="onFinanceRecurrenceChange()" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:border-brand text-sm font-medium">
+                        <option value="1">Não repetir (Apenas este mês)</option>
+                        <option value="2">Próximos 2 meses (2x)</option>
+                        <option value="3">Próximos 3 meses (3x)</option>
+                        <option value="6">Próximos 6 meses (6x)</option>
+                        <option value="12">Próximos 12 meses (1 ano)</option>
+                        <option value="custom">Escolher quantidade...</option>
+                    </select>
+                    <div id="fin-recurrence-custom-wrap" class="hidden mt-2 flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Repetir por:</span>
+                        <input type="number" id="fin-recurrence-custom" min="2" max="60" value="4" oninput="updateFinanceModalPreview()" class="w-20 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 dark:text-white text-sm font-bold text-center focus:outline-none focus:border-brand">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">meses</span>
+                    </div>
                 </div>
 
                 <label class="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -1708,7 +1905,7 @@
         let partnerLastSeen = null;
 
         // Flags para notificações Push (evita notificar ao carregar a página inicialmente)
-        let initialLoad = { movies: true, shows: true, finances: true, events: true, memories: true, places: true, shopping: true };
+        let initialLoad = { movies: true, shows: true, finances: true, events: true, memories: true, places: true, shopping: true, housewarming: true };
         let partnerActivityTimer = null;
         let currentPopupMeta = null;
         const notifiedActivityKeys = new Set();
@@ -1756,6 +1953,8 @@
 
         // Variáveis das Novas Abas
         let shoppingItems = [];
+        let housewarmingItems = [];
+        let currentHwFilter = 'all';
         let spotifyData = { luiz: null, matheus: null };
         let spotifyStatsData = { luiz: null, matheus: null };
         let spotifyAuthData = { luiz: null, matheus: null };
@@ -1773,18 +1972,124 @@
         let gapiInited = false;
         let gisInited = false;
 
+        let ntfyBaseTopic = localStorage.getItem('couple_app_ntfy_topic') || '';
+        let recentPartnerActivities = [];
+
+        function registerAppServiceWorker() {
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            registerAppServiceWorker();
             checkLogin();
             document.getElementById('darkModeToggle').checked = localStorage.getItem('couple_app_dark') === 'true';
+            updateNtfySettingsUI();
         });
 
         // ==========================================
-        // 0. NOTIFICAÇÕES PUSH
+        // 0. NOTIFICAÇÕES PUSH & BACKGROUND (PWA + NTFY)
         // ==========================================
+        function getMyNtfyChannel() {
+            if (!ntfyBaseTopic) return '';
+            const suffix = (currentUser || 'matheus').toLowerCase();
+            return `${ntfyBaseTopic}-${suffix}`;
+        }
+
+        function getPartnerNtfyChannel() {
+            if (!ntfyBaseTopic) return '';
+            const partnerSuffix = currentUser === 'Luiz' ? 'matheus' : 'luiz';
+            return `${ntfyBaseTopic}-${partnerSuffix}`;
+        }
+
+        function updateNtfySettingsUI() {
+            const inp = document.getElementById('ntfyTopicInput');
+            if (inp && ntfyBaseTopic && inp.value !== ntfyBaseTopic) inp.value = ntfyBaseTopic;
+
+            const box = document.getElementById('myNtfyChannelBox');
+            const disp = document.getElementById('myNtfyChannelDisplay');
+            const myChannel = getMyNtfyChannel();
+            if (box && disp) {
+                if (myChannel) {
+                    disp.innerText = myChannel;
+                    box.classList.remove('hidden');
+                    box.classList.add('flex');
+                } else {
+                    box.classList.add('hidden');
+                    box.classList.remove('flex');
+                }
+            }
+        }
+
+        function generateNtfyTopic() {
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            const topic = `nosso-app-lm-${rand}`;
+            const inp = document.getElementById('ntfyTopicInput');
+            if (inp) inp.value = topic;
+            saveNtfyTopic();
+        }
+
+        function saveNtfyTopic() {
+            const inp = document.getElementById('ntfyTopicInput');
+            const clean = (inp ? inp.value : '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            if (!clean || clean.length < 4) {
+                showCustomMessage("Digite um nome de canal com pelo menos 4 caracteres.");
+                return;
+            }
+            ntfyBaseTopic = clean;
+            localStorage.setItem('couple_app_ntfy_topic', clean);
+            db.ref('settings/ntfyBaseTopic').set(clean);
+            updateNtfySettingsUI();
+            showCustomMessage("Canal salvo e sincronizado entre os celulares!");
+        }
+
+        function copyMyNtfyChannel() {
+            const ch = getMyNtfyChannel();
+            if (!ch) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(ch).then(() => {
+                    showCustomMessage("Canal copiado! Cole no app ntfy do seu celular.");
+                }).catch(() => showCustomMessage(`Canal: ${ch}`));
+            } else {
+                showCustomMessage(`Canal: ${ch}`);
+            }
+        }
+
+        function sendNtfyPush(channel, title, message, tab) {
+            if (!channel) return;
+            const clickUrl = (location.protocol !== 'file:') ? (location.origin + location.pathname) : '';
+            const headers = {
+                'Title': String(title || 'Nosso App').replace(/[\r\n]/g, ' '),
+                'Priority': '4',
+                'Tags': 'heart,bell'
+            };
+            if (clickUrl) headers['Click'] = clickUrl;
+
+            fetch(`https://ntfy.sh/${encodeURIComponent(channel)}`, {
+                method: 'POST',
+                headers: headers,
+                body: String(message || 'Nova novidade no site!')
+            }).catch(() => {});
+        }
+
+        function testMyNtfyPush() {
+            const ch = getMyNtfyChannel();
+            if (!ch) {
+                showCustomMessage("Gere ou salve um canal primeiro!");
+                return;
+            }
+            sendNtfyPush(ch, 'Teste do Nosso App', `Tudo certo, ${currentUser || 'Matheus'}! As notificações vão chegar mesmo com o site fechado.`);
+            showCustomMessage("Teste enviado para o seu app ntfy!");
+        }
+
         function requestNotificationPermission() {
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission().then(permission => {
-                    if (permission === "granted") showCustomMessage("Notificações ativadas com sucesso!");
+                    if (permission === "granted") {
+                        registerAppServiceWorker();
+                        showCustomMessage("Notificações ativadas com sucesso!");
+                    }
                 });
             } else if ("Notification" in window && Notification.permission === "granted") {
                 showCustomMessage("As notificações já estão ativadas no seu navegador!");
@@ -1793,18 +2098,20 @@
 
         function sendPushNotification(title, body) {
             if ("Notification" in window && Notification.permission === "granted") {
-                try {
-                    new Notification(title, {
-                        body: body,
-                        icon: 'https://cdn-icons-png.flaticon.com/512/833/833472.png',
-                        badge: 'https://cdn-icons-png.flaticon.com/512/833/833472.png'
+                const opts = {
+                    body: body,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/833/833472.png',
+                    badge: 'https://cdn-icons-png.flaticon.com/512/833/833472.png',
+                    vibrate: [150, 80, 150]
+                };
+                if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                    navigator.serviceWorker.ready.then(reg => {
+                        return reg.showNotification(title, opts);
+                    }).catch(() => {
+                        try { new Notification(title, opts); } catch (e) {}
                     });
-                } catch (e) {
-                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-                        navigator.serviceWorker.ready.then(reg => {
-                            reg.showNotification(title, { body: body, icon: 'https://cdn-icons-png.flaticon.com/512/833/833472.png' });
-                        }).catch(() => {});
-                    }
+                } else {
+                    try { new Notification(title, opts); } catch (e) {}
                 }
             }
         }
@@ -1843,9 +2150,22 @@
                     timestamp: Date.now()
                 };
                 db.ref('partner_activities/' + id).set(payload);
+
+                // Envia push remoto para o celular do parceiro mesmo se o site estiver fechado
+                const partnerChannel = getPartnerNtfyChannel();
+                if (partnerChannel) {
+                    sendNtfyPush(partnerChannel, `${author}: ${title}`, description, meta ? meta.tab : '');
+                }
             } catch (err) {
                 console.error("Erro ao registrar atividade do parceiro:", err);
             }
+        }
+
+        function markPartnerActivitiesSeen(ts) {
+            if (!currentUser) return;
+            const key = 'last_seen_partner_act_' + currentUser;
+            const prev = Number(localStorage.getItem(key) || 0);
+            if (ts > prev) localStorage.setItem(key, String(ts));
         }
 
         function showPartnerActivityPopup(data) {
@@ -1854,6 +2174,8 @@
             const dedupeKey = data.id || `${data.category}_${data.title}_${data.description}`;
             if (notifiedActivityKeys.has(dedupeKey)) return;
             notifiedActivityKeys.add(dedupeKey);
+
+            if (data.timestamp) markPartnerActivitiesSeen(data.timestamp);
 
             const popup = document.getElementById('partnerActivityPopup');
             if (!popup) return;
@@ -1880,6 +2202,7 @@
             else if (data.category === 'review') iconClass = "fa-solid fa-star";
             else if (data.category === 'event') iconClass = "fa-solid fa-calendar-check";
             else if (data.category === 'shopping') iconClass = "fa-solid fa-basket-shopping";
+            else if (data.category === 'housewarming') iconClass = "fa-solid fa-house-chimney";
             else if (data.category === 'dates') iconClass = "fa-solid fa-heart";
             else if (data.category === 'spotify') iconClass = "fa-brands fa-spotify";
 
@@ -1926,15 +2249,36 @@
         }
 
         function initPartnerActivityListener() {
+            const seenKey = 'last_seen_partner_act_' + (currentUser || 'Matheus');
+            const storedSeen = Number(localStorage.getItem(seenKey) || 0);
+            // Na primeira vez, marca como base 1 hora atrás para não disparar histórico antigo inteiro
+            const baselineTs = storedSeen > 0 ? storedSeen : (Date.now() - 3600000);
+            if (!storedSeen) localStorage.setItem(seenKey, String(Date.now()));
+
             db.ref('partner_activities')
                 .orderByChild('timestamp')
-                .startAt(sessionStartTime)
-                .on('child_added', (snap) => {
-                    const act = snap.val();
-                    if (!act || !act.timestamp) return;
+                .limitToLast(25)
+                .on('value', (snap) => {
+                    const data = snap.val();
+                    const arr = data ? Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
                     const partner = currentUser === 'Luiz' ? 'Matheus' : 'Luiz';
-                    if (act.author === partner || (act.author !== currentUser && currentUser)) {
-                        showPartnerActivityPopup(act);
+                    recentPartnerActivities = arr.filter(a => a && (a.author === partner || (a.author !== currentUser && currentUser)));
+
+                    // Se houver inclusões feitas enquanto o site estava fechado, mostra popup da mais recente
+                    const lastSeen = Number(localStorage.getItem(seenKey) || baselineTs);
+                    const unseen = recentPartnerActivities.filter(a => (a.timestamp || 0) > lastSeen);
+                    if (unseen.length > 0) {
+                        const newest = unseen[0];
+                        if (unseen.length > 1) {
+                            showPartnerActivityPopup({
+                                ...newest,
+                                title: `${unseen.length} novidades de ${newest.author || partner}!`,
+                                description: `Última: ${newest.description || newest.title}`
+                            });
+                        } else {
+                            showPartnerActivityPopup(newest);
+                        }
+                        markPartnerActivitiesSeen(newest.timestamp || Date.now());
                     }
                 });
         }
@@ -2244,6 +2588,17 @@
             if (statSpo) {
                 statSpo.innerText = `Sintonia Musical do Casal`;
             }
+
+            const statHw = document.getElementById('home-stat-housewarming');
+            if (statHw && typeof housewarmingItems !== 'undefined') {
+                const total = housewarmingItems.length;
+                const done = housewarmingItems.filter(i => i.checked).length;
+                if (total === 0) {
+                    statHw.innerText = `Lista para o novo lar`;
+                } else {
+                    statHw.innerText = `${done} de ${total} item(ns) garantido(s)`;
+                }
+            }
         }
 
         function initApp() {
@@ -2254,6 +2609,7 @@
             
             // Força a renderização inicial para as abas não ficarem em branco
             renderShoppingList();
+            renderHousewarmingList();
             renderSpotifyUI();
             renderHomeDashboard();
             
@@ -2284,7 +2640,7 @@
         }
 
         function switchTab(tabId) {
-            const tabs = ['home', 'map', 'movies', 'shows', 'finances', 'calendar', 'time', 'shopping', 'spotify'];
+            const tabs = ['home', 'map', 'movies', 'shows', 'finances', 'calendar', 'time', 'shopping', 'housewarming', 'spotify'];
             const mainTabs = ['home', 'map', 'finances', 'movies'];
             
             tabs.forEach(t => {
@@ -2334,9 +2690,14 @@
                 setTimeout(() => { map.invalidateSize(); }, 300);
             } else if (tabId === 'finances') {
                 renderFinances();
+            } else if (tabId === 'housewarming') {
+                renderHousewarmingList();
             }
         }
-        function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+        function openSettings() {
+            updateNtfySettingsUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
         function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
 
         // ==========================================
@@ -2465,13 +2826,21 @@
                 }
                 memories = newMemories;
                 
-                // Atualiza o contador de corações no mapa
+                // Atualiza o contador de corações/fotos no mapa (reage com a quantidade total de fotos)
                 const heartCounter = document.getElementById('mapHeartCounter');
-                if(heartCounter) heartCounter.innerText = memories.filter(m => !m.isHidden).length;
+                if(heartCounter) {
+                    const visible = memories.filter(m => !m.isHidden);
+                    const totalPhotos = visible.reduce((sum, m) => sum + Math.max(1, getMemoryImages(m).length), 0);
+                    heartCounter.innerText = totalPhotos;
+                }
 
                 renderAllMarkers();
                 updateAlbumYearFilter();
                 if (!document.getElementById('mainMenu').classList.contains('-translate-x-full')) renderMemoryList();
+                const memViewEl = document.getElementById('memoryView');
+                if (memViewEl && !memViewEl.classList.contains('hidden') && currentViewingId) {
+                    renderMemoryPhotoCarousel();
+                }
                 initialLoad.memories = false;
             });
 
@@ -2624,6 +2993,15 @@
                 }
             });
 
+            db.ref('settings/ntfyBaseTopic').on('value', (snap) => {
+                const val = snap.val();
+                if (val) {
+                    ntfyBaseTopic = val;
+                    localStorage.setItem('couple_app_ntfy_topic', val);
+                    updateNtfySettingsUI();
+                }
+            });
+
             // Sincronização em Tempo Real: Lista de Compras
             db.ref('shopping').on('value', (snap) => {
                 const data = snap.val();
@@ -2646,7 +3024,34 @@
                 }
                 shoppingItems = newShop;
                 renderShoppingList();
+                renderHomeDashboard();
                 initialLoad.shopping = false;
+            });
+
+            // Sincronização em Tempo Real: Chá de Casa Nova
+            db.ref('housewarming').on('value', (snap) => {
+                const data = snap.val();
+                const newHw = data ? Object.values(data) : [];
+                if (!initialLoad.housewarming && newHw.length > housewarmingItems.length) {
+                    const partner = currentUser === 'Luiz' ? 'Matheus' : 'Luiz';
+                    const added = newHw.filter(nh => !housewarmingItems.some(oh => oh.id === nh.id));
+                    added.forEach(item => {
+                        if (item.addedBy === partner || (item.addedBy !== currentUser && currentUser)) {
+                            showPartnerActivityPopup({
+                                id: item.id,
+                                category: 'housewarming',
+                                title: 'Novo Item na Casa Nova',
+                                description: `${partner} adicionou "${item.name}" no Chá de Casa Nova`,
+                                author: partner,
+                                meta: { tab: 'housewarming', id: item.id }
+                            });
+                        }
+                    });
+                }
+                housewarmingItems = newHw;
+                renderHousewarmingList();
+                renderHomeDashboard();
+                initialLoad.housewarming = false;
             });
 
             // Sincronização em Tempo Real: Spotify Atual
@@ -2824,11 +3229,50 @@
 
         function onLocationError(e) { showCustomMessage("Ops, falha no GPS."); }
 
+        let currentCompressedMapImages = [];
+        let currentViewingPhotoIndex = 0;
+
+        function getMemoryImages(mem) {
+            if (!mem) return [];
+            if (Array.isArray(mem.images) && mem.images.length > 0) return mem.images.filter(Boolean);
+            if (mem.image) return [mem.image];
+            return [];
+        }
+
         function renderAllMarkers() {
             markersGroup.clearLayers();
-            const heartIcon = L.divIcon({ className: 'custom-heart-marker', html: '<i class="fa-solid fa-heart"></i>', iconSize: [30, 30], iconAnchor: [15, 15]});
             memories.forEach(memory => {
                 if (memory.isHidden || !memory.lat || !memory.lng) return;
+                const imgs = getMemoryImages(memory);
+                const photoCount = imgs.length;
+
+                let heartSize = 28;
+                let boxSize = 34;
+                let auraHtml = '';
+                let badgeHtml = '';
+
+                if (photoCount === 2) {
+                    heartSize = 33;
+                    boxSize = 40;
+                    badgeHtml = `<span class="heart-photo-badge">2</span>`;
+                } else if (photoCount >= 3 && photoCount <= 4) {
+                    heartSize = 37;
+                    boxSize = 44;
+                    auraHtml = `<span class="heart-aura"></span>`;
+                    badgeHtml = `<span class="heart-photo-badge">${photoCount}</span>`;
+                } else if (photoCount >= 5) {
+                    heartSize = 42;
+                    boxSize = 50;
+                    auraHtml = `<span class="heart-aura"></span>`;
+                    badgeHtml = `<span class="heart-photo-badge">${photoCount}</span>`;
+                }
+
+                const heartIcon = L.divIcon({
+                    className: 'custom-heart-marker',
+                    html: `<div class="heart-wrap">${auraHtml}<i class="fa-solid fa-heart heart-icon" style="font-size:${heartSize}px;"></i>${badgeHtml}</div>`,
+                    iconSize: [boxSize, boxSize],
+                    iconAnchor: [boxSize / 2, boxSize / 2]
+                });
                 const marker = L.marker([memory.lat, memory.lng], { icon: heartIcon });
                 marker.on('click', function(e) { L.DomEvent.stopPropagation(e); openViewMemoryPanel(memory); });
                 markersGroup.addLayer(marker);
@@ -2904,14 +3348,17 @@
                     const isHidden = mem.isHidden || false;
                     const opacityClass = isHidden ? 'opacity-50 grayscale' : '';
                     const rotClass = index % 2 === 0 ? 'rotated-left' : 'rotated-right';
+                    const imgs = getMemoryImages(mem);
+                    const coverImg = imgs[0] || null;
                     
                     const item = document.createElement('div');
                     item.className = `polaroid-frame w-full cursor-pointer group ${rotClass} border border-slate-200 dark:border-slate-700 ${opacityClass}`;
                     item.onclick = () => panToMemory(mem.id);
                     item.innerHTML = `
                         <div class="tape"></div>
-                        <div class="aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-100 dark:border-slate-700">
-                            ${mem.image ? `<img src="${mem.image}" class="w-full h-full object-cover grayscale-[15%] sepia-[15%] group-hover:grayscale-0 group-hover:sepia-0 transition-all duration-500">` : `<div class="w-full h-full flex items-center justify-center bg-slate-200 dark:bg-slate-700"><i class="fa-solid fa-camera text-slate-400 text-xl"></i></div>`}
+                        <div class="relative aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-100 dark:border-slate-700">
+                            ${coverImg ? `<img src="${coverImg}" class="w-full h-full object-cover grayscale-[15%] sepia-[15%] group-hover:grayscale-0 group-hover:sepia-0 transition-all duration-500">` : `<div class="w-full h-full flex items-center justify-center bg-slate-200 dark:bg-slate-700"><i class="fa-solid fa-camera text-slate-400 text-xl"></i></div>`}
+                            ${imgs.length > 1 ? `<span class="absolute top-1.5 right-1.5 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm flex items-center gap-1"><i class="fa-solid fa-images text-[9px]"></i> ${imgs.length}</span>` : ''}
                         </div>
                         <div class="mt-2 text-center relative">
                             <h4 class="font-journal font-bold text-slate-800 dark:text-slate-200 text-base leading-tight truncate">${mem.title}</h4>
@@ -2929,14 +3376,17 @@
                     const isHidden = mem.isHidden || false;
                     const opacityClass = isHidden ? 'opacity-50 grayscale' : '';
                     const rotClass = index % 2 === 0 ? 'rotated-left' : 'rotated-right';
+                    const imgs = getMemoryImages(mem);
+                    const coverImg = imgs[0] || null;
                     
                     const item = document.createElement('div');
                     item.className = `polaroid-frame w-[90%] mx-auto cursor-pointer group ${rotClass} border border-slate-200 dark:border-slate-700 ${opacityClass}`;
                     item.onclick = () => panToMemory(mem.id);
                     item.innerHTML = `
                         <div class="tape w-24 h-6 -top-3"></div>
-                        <div class="aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-100 dark:border-slate-700">
-                            ${mem.image ? `<img src="${mem.image}" class="w-full h-full object-cover grayscale-[15%] sepia-[15%] group-hover:grayscale-0 group-hover:sepia-0 transition-all duration-500">` : `<div class="w-full h-full flex items-center justify-center bg-slate-200 dark:bg-slate-700"><i class="fa-solid fa-camera text-slate-400 text-4xl"></i></div>`}
+                        <div class="relative aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-100 dark:border-slate-700">
+                            ${coverImg ? `<img src="${coverImg}" class="w-full h-full object-cover grayscale-[15%] sepia-[15%] group-hover:grayscale-0 group-hover:sepia-0 transition-all duration-500">` : `<div class="w-full h-full flex items-center justify-center bg-slate-200 dark:bg-slate-700"><i class="fa-solid fa-camera text-slate-400 text-4xl"></i></div>`}
+                            ${imgs.length > 1 ? `<span class="absolute top-2 right-2 bg-black/70 text-white text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5"><i class="fa-solid fa-images text-[10px]"></i> ${imgs.length} fotos</span>` : ''}
                         </div>
                         <div class="mt-4 px-2 relative">
                             <h4 class="font-journal font-bold text-slate-800 dark:text-slate-200 text-2xl leading-none">${mem.title}</h4>
@@ -2983,17 +3433,22 @@
             document.getElementById('notesInput').value = '';
             document.getElementById('photoInput').value = '';
             currentCompressedMapImage = null;
+            currentCompressedMapImages = [];
             document.getElementById('imagePreview').classList.add('hidden');
             document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            const badge = document.getElementById('newMemPhotoCountBadge');
+            if (badge) badge.classList.add('hidden');
             
             document.getElementById('memoryPanel').classList.remove('hidden');
             document.getElementById('modalOverlay').classList.remove('hidden');
         }
 
-        function openViewMemoryPanel(mem) {
+        function openViewMemoryPanel(mem, startIndex = 0) {
             try {
                 closeAllPanels();
                 currentViewingId = mem.id;
+                const imgs = getMemoryImages(mem);
+                currentViewingPhotoIndex = Math.max(0, Math.min(startIndex, Math.max(0, imgs.length - 1)));
                 
                 document.getElementById('panelTitle').innerText = "Nossa Memória";
                 document.getElementById('memoryForm').classList.add('hidden');
@@ -3004,13 +3459,8 @@
                 document.getElementById('viewTitle').innerText = mem.title || "Sem título";
                 document.getElementById('viewDate').innerText = formatDateBR(mem.date);
                 document.getElementById('viewNotes').innerText = mem.notes ? `"${mem.notes}"` : "";
-                
-                const imgContainer = document.getElementById('viewImageContainer');
-                if (mem.image) {
-                    imgContainer.innerHTML = `<img src="${mem.image}" class="w-full h-full object-cover">`;
-                } else {
-                    imgContainer.innerHTML = `<i class="fa-solid fa-image text-slate-300 text-5xl"></i>`;
-                }
+
+                renderMemoryPhotoCarousel(mem);
                 
                 document.getElementById('memoryPanel').classList.remove('hidden');
                 document.getElementById('modalOverlay').classList.remove('hidden');
@@ -3018,6 +3468,162 @@
                 console.error(err);
                 showCustomMessage("Ops! Deu um errinho ao abrir a memória.");
             }
+        }
+
+        function renderMemoryPhotoCarousel(mem) {
+            if (!mem) mem = memories.find(m => m.id === currentViewingId);
+            if (!mem) return;
+            const imgs = getMemoryImages(mem);
+            const imgContainer = document.getElementById('viewImageContainer');
+            const thumbsContainer = document.getElementById('viewImageThumbs');
+            const countPill = document.getElementById('viewPhotoCountPill');
+            const deleteSingleBtn = document.getElementById('btnDeleteSinglePhoto');
+
+            if (currentViewingPhotoIndex >= imgs.length) currentViewingPhotoIndex = Math.max(0, imgs.length - 1);
+
+            if (imgs.length === 0) {
+                imgContainer.innerHTML = `<i class="fa-solid fa-image text-slate-300 text-5xl"></i>`;
+                if (thumbsContainer) { thumbsContainer.innerHTML = ''; thumbsContainer.classList.add('hidden'); }
+                if (countPill) countPill.classList.add('hidden');
+                if (deleteSingleBtn) deleteSingleBtn.classList.add('hidden');
+                return;
+            }
+
+            if (countPill) {
+                if (imgs.length > 1) {
+                    countPill.innerHTML = `<i class="fa-solid fa-images mr-1"></i> ${imgs.length} fotos`;
+                    countPill.classList.remove('hidden');
+                } else {
+                    countPill.classList.add('hidden');
+                }
+            }
+
+            if (deleteSingleBtn) {
+                if (imgs.length > 1) deleteSingleBtn.classList.remove('hidden');
+                else deleteSingleBtn.classList.add('hidden');
+            }
+
+            const currentSrc = imgs[currentViewingPhotoIndex];
+            let html = `<img src="${currentSrc}" class="w-full h-full object-cover transition-opacity duration-200">`;
+
+            if (imgs.length > 1) {
+                html += `
+                    <span class="absolute top-2.5 left-2.5 bg-black/65 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm z-10">${currentViewingPhotoIndex + 1} / ${imgs.length}</span>
+                    <button type="button" onclick="prevMemoryPhoto(event)" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm z-10 active:scale-90 transition-transform touch-manipulation" aria-label="Foto anterior">
+                        <i class="fa-solid fa-chevron-left text-sm"></i>
+                    </button>
+                    <button type="button" onclick="nextMemoryPhoto(event)" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm z-10 active:scale-90 transition-transform touch-manipulation" aria-label="Próxima foto">
+                        <i class="fa-solid fa-chevron-right text-sm"></i>
+                    </button>
+                `;
+            }
+            imgContainer.innerHTML = html;
+
+            if (thumbsContainer) {
+                if (imgs.length > 1) {
+                    thumbsContainer.classList.remove('hidden');
+                    thumbsContainer.innerHTML = imgs.map((src, idx) => `
+                        <button type="button" onclick="selectMemoryPhoto(${idx})" class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition-all touch-manipulation ${idx === currentViewingPhotoIndex ? 'border-brand scale-105 shadow-md' : 'border-transparent opacity-60 hover:opacity-100'}">
+                            <img src="${src}" class="w-full h-full object-cover">
+                        </button>
+                    `).join('');
+                } else {
+                    thumbsContainer.innerHTML = '';
+                    thumbsContainer.classList.add('hidden');
+                }
+            }
+        }
+
+        function prevMemoryPhoto(e) {
+            if (e) e.stopPropagation();
+            const mem = memories.find(m => m.id === currentViewingId);
+            const imgs = getMemoryImages(mem);
+            if (imgs.length <= 1) return;
+            currentViewingPhotoIndex = (currentViewingPhotoIndex - 1 + imgs.length) % imgs.length;
+            renderMemoryPhotoCarousel(mem);
+        }
+
+        function nextMemoryPhoto(e) {
+            if (e) e.stopPropagation();
+            const mem = memories.find(m => m.id === currentViewingId);
+            const imgs = getMemoryImages(mem);
+            if (imgs.length <= 1) return;
+            currentViewingPhotoIndex = (currentViewingPhotoIndex + 1) % imgs.length;
+            renderMemoryPhotoCarousel(mem);
+        }
+
+        function selectMemoryPhoto(idx) {
+            const mem = memories.find(m => m.id === currentViewingId);
+            if (!mem) return;
+            currentViewingPhotoIndex = idx;
+            renderMemoryPhotoCarousel(mem);
+        }
+
+        function triggerAddExtraPhotoToMemory() {
+            const input = document.getElementById('extraMemoryPhotoInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleAddExtraPhotoToMemory(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length || !currentViewingId) return;
+            const mem = memories.find(m => m.id === currentViewingId);
+            if (!mem) return;
+
+            showCustomMessage(`Processando ${files.length} foto(s)...`, 2000);
+
+            Promise.all(files.map(file => new Promise(resolve => compressImage(file, resolve))))
+                .then(compressedList => {
+                    const validNew = compressedList.filter(Boolean);
+                    if (validNew.length === 0) return;
+
+                    const currentImgs = getMemoryImages(mem);
+                    const updatedImgs = [...currentImgs, ...validNew];
+                    const firstAddedIdx = currentImgs.length;
+
+                    db.ref('memories/' + mem.id).update({
+                        images: updatedImgs,
+                        image: updatedImgs[0]
+                    }).then(() => {
+                        mem.images = updatedImgs;
+                        mem.image = updatedImgs[0];
+                        currentViewingPhotoIndex = firstAddedIdx;
+                        renderMemoryPhotoCarousel(mem);
+                        renderAllMarkers();
+
+                        const author = currentUser || 'Luiz';
+                        broadcastPartnerActivity('photo', 'Nova Foto no Coração', `${author} adicionou ${validNew.length} nova(s) foto(s) em "${mem.title || 'Memória'}"`, { tab: 'map', id: mem.id });
+                        showCustomMessage(`${validNew.length} foto(s) adicionada(s) ao coração!`);
+                    });
+                });
+        }
+
+        function removeCurrentPhotoFromMemory() {
+            if (!currentViewingId) return;
+            const mem = memories.find(m => m.id === currentViewingId);
+            if (!mem) return;
+            const imgs = getMemoryImages(mem);
+            if (imgs.length <= 1) {
+                deleteCurrentMemory();
+                return;
+            }
+            if (!confirm("Remover apenas esta foto da memória?")) return;
+
+            const updatedImgs = imgs.filter((_, idx) => idx !== currentViewingPhotoIndex);
+            db.ref('memories/' + mem.id).update({
+                images: updatedImgs,
+                image: updatedImgs[0]
+            }).then(() => {
+                mem.images = updatedImgs;
+                mem.image = updatedImgs[0];
+                currentViewingPhotoIndex = Math.max(0, currentViewingPhotoIndex - 1);
+                renderMemoryPhotoCarousel(mem);
+                renderAllMarkers();
+                showCustomMessage("Foto removida da memória.");
+            });
         }
 
         function closePanel() {
@@ -3028,7 +3634,7 @@
         }
 
         function deleteCurrentMemory() {
-            if(currentViewingId && confirm("Rasgar esta foto do álbum para sempre?")) {
+            if(currentViewingId && confirm("Apagar esta memória e todas as suas fotos para sempre?")) {
                 db.ref('memories/' + currentViewingId).remove();
                 closePanel();
                 showCustomMessage("Memória apagada.");
@@ -3040,6 +3646,9 @@
             const memId = 'mem_' + Date.now();
             const memTitle = document.getElementById('placeName').value;
             const author = currentUser || 'Luiz';
+            const imgs = currentCompressedMapImages.length > 0
+                ? [...currentCompressedMapImages]
+                : (currentCompressedMapImage ? [currentCompressedMapImage] : []);
             const mem = {
                 id: memId,
                 lat: parseFloat(document.getElementById('latInput').value),
@@ -3047,14 +3656,15 @@
                 title: memTitle,
                 date: document.getElementById('dateInput').value,
                 notes: document.getElementById('notesInput').value,
-                image: currentCompressedMapImage,
+                image: imgs[0] || null,
+                images: imgs,
                 addedBy: author,
                 timestamp: Date.now()
             };
             db.ref('memories/' + mem.id).set(mem);
-            broadcastPartnerActivity('photo', 'Novo Momento no Álbum', `${author} adicionou a foto "${memTitle}"`, { tab: 'map', id: memId });
+            broadcastPartnerActivity('photo', 'Novo Momento no Álbum', `${author} adicionou "${memTitle}" (${imgs.length || 1} foto)`, { tab: 'map', id: memId });
             closePanel();
-            showCustomMessage("Foto adicionada ao nosso diário com sucesso!");
+            showCustomMessage("Memória adicionada ao nosso diário com sucesso!");
         });
 
         // ==========================================
@@ -3309,6 +3919,30 @@
         function closeNotifications() { document.getElementById('notificationsModal').classList.add('hidden'); }
 
         function renderNotificationsPanel() {
+            // 0. Últimas Inclusões do Parceiro
+            const partnerFeed = document.getElementById('notif-partner-feed');
+            if (partnerFeed) {
+                if (!recentPartnerActivities || recentPartnerActivities.length === 0) {
+                    partnerFeed.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 italic">Nenhuma inclusão recente registrada.</p>`;
+                } else {
+                    partnerFeed.innerHTML = recentPartnerActivities.slice(0, 10).map(act => {
+                        const targetTab = (act.meta && act.meta.tab) ? act.meta.tab : 'home';
+                        const timeStr = act.timestamp ? new Date(act.timestamp).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                        return `
+                            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-700 flex items-center gap-3 cursor-pointer hover:border-brand transition-colors" onclick="closeNotifications(); switchTab('${targetTab}')">
+                                <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-bell"></i></div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-bold text-xs text-slate-800 dark:text-white truncate">${escapeHwHtml(act.title || 'Novidade')}</h4>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHwHtml(act.description || '')}</p>
+                                    <span class="text-[9px] text-slate-400 font-semibold">${timeStr}</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
             // 1. Avaliações Pendentes
             const ratingsList = document.getElementById('notif-ratings-list');
             ratingsList.innerHTML = '';
@@ -4276,13 +4910,31 @@
         }
 
         function previewMapImage(event) {
-            compressImage(event.target.files[0], (base64) => {
-                currentCompressedMapImage = base64;
-                const preview = document.getElementById('imagePreview');
-                preview.src = base64;
-                preview.classList.remove('hidden');
-                document.getElementById('uploadPlaceholder').classList.add('hidden');
-            });
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            Promise.all(files.map(file => new Promise(resolve => compressImage(file, resolve))))
+                .then(list => {
+                    const valid = list.filter(Boolean);
+                    if (valid.length === 0) return;
+                    currentCompressedMapImages = valid;
+                    currentCompressedMapImage = valid[0];
+
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = valid[0];
+                    preview.classList.remove('hidden');
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+
+                    const badge = document.getElementById('newMemPhotoCountBadge');
+                    if (badge) {
+                        if (valid.length > 1) {
+                            badge.innerText = `${valid.length} fotos selecionadas`;
+                            badge.classList.remove('hidden');
+                        } else {
+                            badge.classList.add('hidden');
+                        }
+                    }
+                });
         }
 
         function previewItemImage(event) {
@@ -4395,13 +5047,85 @@
             };
         }
 
+        function addMonthsToDateStr(baseDateStr, monthsOffset) {
+            const parts = (baseDateStr || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) {
+                const now = new Date();
+                parts[0] = now.getFullYear();
+                parts[1] = now.getMonth() + 1;
+                parts[2] = now.getDate();
+            }
+            const totalMonths = (parts[0] * 12) + (parts[1] - 1) + monthsOffset;
+            const targetYear = Math.floor(totalMonths / 12);
+            const targetMonth = (totalMonths % 12) + 1;
+            const maxDays = new Date(targetYear, targetMonth, 0).getDate();
+            const targetDay = Math.min(parts[2], maxDays);
+            return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(targetDay).padStart(2, '0')}`;
+        }
+
+        function getSelectedRecurrenceCount() {
+            const sel = document.getElementById('fin-recurrence');
+            if (!sel) return 1;
+            if (sel.value === 'custom') {
+                const customInp = document.getElementById('fin-recurrence-custom');
+                const val = customInp ? parseInt(customInp.value, 10) : 2;
+                return Math.max(2, Math.min(60, isNaN(val) ? 2 : val));
+            }
+            return Math.max(1, parseInt(sel.value, 10) || 1);
+        }
+
+        function onFinanceInstallmentsChange() {
+            const inst = document.getElementById('fin-installments');
+            const rec = document.getElementById('fin-recurrence');
+            const customWrap = document.getElementById('fin-recurrence-custom-wrap');
+            if (inst && parseInt(inst.value, 10) > 1 && rec) {
+                rec.value = '1';
+                if (customWrap) customWrap.classList.add('hidden');
+            }
+            updateFinanceModalPreview();
+        }
+
+        function onFinanceRecurrenceChange() {
+            const rec = document.getElementById('fin-recurrence');
+            const inst = document.getElementById('fin-installments');
+            const customWrap = document.getElementById('fin-recurrence-custom-wrap');
+            if (!rec) return;
+            if (customWrap) {
+                if (rec.value === 'custom') customWrap.classList.remove('hidden');
+                else customWrap.classList.add('hidden');
+            }
+            if (rec.value !== '1' && inst) {
+                inst.value = '1';
+            }
+            updateFinanceModalPreview();
+        }
+
         function updateFinanceModalPreview() {
             const dateVal = document.getElementById('fin-date').value;
             const methodVal = document.getElementById('fin-method') ? document.getElementById('fin-method').value : 'credit';
             const previewTxt = document.getElementById('fin-fatura-preview-txt');
             if (!previewTxt) return;
 
-            if (methodVal === 'credit') {
+            const recCount = getSelectedRecurrenceCount();
+            const instCount = document.getElementById('fin-installments') ? (parseInt(document.getElementById('fin-installments').value, 10) || 1) : 1;
+            const amtVal = parseFloat(document.getElementById('fin-amount')?.value) || 0;
+
+            if (recCount > 1) {
+                const firstCycle = getInvoiceCycle(dateVal);
+                const lastDate = addMonthsToDateStr(dateVal, recCount - 1);
+                const lastCycle = getInvoiceCycle(lastDate);
+                const valTxt = amtVal > 0 ? ` de R$ ${amtVal.toFixed(2).replace('.', ',')}` : '';
+                if (methodVal === 'credit') {
+                    previewTxt.innerText = `Recorrente: ${recCount} faturas${valTxt} (${firstCycle.shortTitle} até ${lastCycle.shortTitle})`;
+                } else {
+                    previewTxt.innerText = `Recorrente: ${recCount} lançamentos mensais${valTxt} (${formatDateBR(dateVal)} até ${formatDateBR(lastDate)})`;
+                }
+            } else if (instCount > 1 && methodVal === 'credit') {
+                const firstCycle = getInvoiceCycle(dateVal);
+                const lastCycle = getInvoiceCycle(addMonthsToDateStr(dateVal, instCount - 1));
+                const partTxt = amtVal > 0 ? ` de R$ ${(amtVal / instCount).toFixed(2).replace('.', ',')}` : '';
+                previewTxt.innerText = `Parcelado: ${instCount}x${partTxt} (${firstCycle.shortTitle} até ${lastCycle.shortTitle})`;
+            } else if (methodVal === 'credit') {
                 const cycle = getInvoiceCycle(dateVal);
                 previewTxt.innerText = `Cai na Fatura ${cycle.shortTitle} • Vencimento: ${cycle.dueDateFormatted} (Vira ${cycle.closingDateFormatted})`;
             } else {
@@ -4410,13 +5134,18 @@
         }
 
         function openFinanceModal() {
+            const now = new Date();
+            const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             document.getElementById('fin-title').value = '';
             document.getElementById('fin-amount').value = '';
             document.getElementById('fin-payer').value = currentUser || 'Luiz';
             document.getElementById('fin-type').value = 'full';
-            document.getElementById('fin-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fin-date').value = localToday;
             if (document.getElementById('fin-method')) document.getElementById('fin-method').value = 'credit';
             if (document.getElementById('fin-installments')) document.getElementById('fin-installments').value = '1';
+            if (document.getElementById('fin-recurrence')) document.getElementById('fin-recurrence').value = '1';
+            if (document.getElementById('fin-recurrence-custom')) document.getElementById('fin-recurrence-custom').value = '4';
+            if (document.getElementById('fin-recurrence-custom-wrap')) document.getElementById('fin-recurrence-custom-wrap').classList.add('hidden');
             document.getElementById('fin-paid').checked = false;
             document.getElementById('finPhotoInput').value = '';
             currentFinCompressedImage = null;
@@ -4443,23 +5172,51 @@
             const amount = parseFloat(document.getElementById('fin-amount').value);
             if(!title || isNaN(amount) || amount <= 0) { showCustomMessage("Preencha o título e o valor certinho!"); return; }
 
-            const baseDate = document.getElementById('fin-date').value || new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const baseDate = document.getElementById('fin-date').value || localToday;
             const payer = document.getElementById('fin-payer').value;
             const type = document.getElementById('fin-type').value;
             const method = document.getElementById('fin-method') ? document.getElementById('fin-method').value : 'credit';
-            const installments = document.getElementById('fin-installments') ? parseInt(document.getElementById('fin-installments').value) || 1 : 1;
+            const installments = document.getElementById('fin-installments') ? parseInt(document.getElementById('fin-installments').value, 10) || 1 : 1;
+            const recurrenceCount = getSelectedRecurrenceCount();
             const isPaid = document.getElementById('fin-paid').checked;
+            const author = currentUser || payer || 'Luiz';
 
-            if (installments > 1 && method === 'credit') {
+            if (recurrenceCount > 1) {
+                const baseTs = Date.now();
+                for (let i = 0; i < recurrenceCount; i++) {
+                    const recDateStr = addMonthsToDateStr(baseDate, i);
+                    const recCycle = getInvoiceCycle(recDateStr);
+                    const id = 'fin_' + baseTs + '_rec_' + i;
+
+                    const data = {
+                        id: id,
+                        title: `${title} (${i + 1}/${recurrenceCount})`,
+                        amount: amount,
+                        payer: payer,
+                        type: type,
+                        method: method,
+                        date: recDateStr,
+                        invoiceKey: recCycle.key,
+                        paid: i === 0 ? isPaid : false,
+                        isRecurring: true,
+                        receipt: i === 0 ? currentFinCompressedImage : null,
+                        addedBy: author,
+                        timestamp: baseTs + i
+                    };
+                    db.ref('finances/' + id).set(data);
+                }
+                broadcastPartnerActivity('finance', 'Nova Conta Recorrente', `${author} criou "${title}" recorrente por ${recurrenceCount} meses (R$ ${amount.toFixed(2).replace('.', ',')}/mês)`, { tab: 'finances' });
+                showCustomMessage(`Conta recorrente lançada para ${recurrenceCount} meses!`);
+            } else if (installments > 1 && method === 'credit') {
                 const partAmount = Math.round((amount / installments) * 100) / 100;
-                const parts = baseDate.split('-').map(Number);
-                const author = currentUser || payer || 'Luiz';
+                const baseTs = Date.now();
 
                 for (let i = 0; i < installments; i++) {
-                    const instDateObj = new Date(parts[0], parts[1] - 1 + i, parts[2]);
-                    const instDateStr = instDateObj.toISOString().split('T')[0];
+                    const instDateStr = addMonthsToDateStr(baseDate, i);
                     const instCycle = getInvoiceCycle(instDateStr);
-                    const id = 'fin_' + Date.now() + '_' + i;
+                    const id = 'fin_' + baseTs + '_' + i;
 
                     const data = {
                         id: id,
@@ -4473,7 +5230,7 @@
                         paid: isPaid,
                         receipt: currentFinCompressedImage,
                         addedBy: author,
-                        timestamp: Date.now() + i
+                        timestamp: baseTs + i
                     };
                     db.ref('finances/' + id).set(data);
                 }
@@ -4482,7 +5239,6 @@
             } else {
                 const id = 'fin_' + Date.now();
                 const cycle = getInvoiceCycle(baseDate);
-                const author = currentUser || payer || 'Luiz';
                 const data = {
                     id: id,
                     title: title,
@@ -5241,9 +5997,10 @@
                             <i class="fa-solid ${icon}"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <h4 class="font-bold text-slate-800 dark:text-white text-sm truncate">${f.title || 'Conta'}</h4>
                                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0">Fatura ${c.shortTitle}</span>
+                                ${f.isRecurring ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 shrink-0"><i class="fa-solid fa-repeat text-[8px] mr-0.5"></i>Rec.</span>` : ''}
                             </div>
                             <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-400 dark:text-slate-500">
                                 <span class="flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300"><i class="fa-solid ${payerIcon}"></i> ${f.payer} pagou</span>
@@ -5762,6 +6519,208 @@
                     `;
                 });
             });
+        }
+
+        // ==========================================
+        // 8.5. CHÁ DE CASA NOVA (COMPARTILHADO)
+        // ==========================================
+        const HW_ROOMS = [
+            { key: 'cozinha', label: 'Cozinha', icon: 'fa-utensils', color: 'text-orange-500' },
+            { key: 'sala', label: 'Sala', icon: 'fa-couch', color: 'text-blue-500' },
+            { key: 'quarto', label: 'Quarto', icon: 'fa-bed', color: 'text-purple-500' },
+            { key: 'banheiro', label: 'Banheiro', icon: 'fa-bath', color: 'text-cyan-500' },
+            { key: 'lavanderia', label: 'Lavanderia & Limpeza', icon: 'fa-broom', color: 'text-emerald-500' },
+            { key: 'outros', label: 'Outros / Geral', icon: 'fa-box-open', color: 'text-slate-500' }
+        ];
+
+        function escapeHwHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function addHousewarmingItem() {
+            const nameInput = document.getElementById('hw-item-name');
+            const catInput = document.getElementById('hw-item-category');
+            const priorityInput = document.getElementById('hw-item-priority');
+            const priceInput = document.getElementById('hw-item-price');
+            const noteInput = document.getElementById('hw-item-note');
+            if (!nameInput) return;
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                showCustomMessage("Digite o nome do item para a casa nova!");
+                return;
+            }
+
+            const priceVal = parseFloat(priceInput ? priceInput.value : '');
+            const id = 'hw_' + Date.now();
+            const author = currentUser || 'Luiz';
+            const roomObj = HW_ROOMS.find(r => r.key === (catInput ? catInput.value : 'outros')) || HW_ROOMS[HW_ROOMS.length - 1];
+
+            const payload = {
+                id: id,
+                name: name,
+                category: roomObj.key,
+                priority: priorityInput ? priorityInput.value : 'normal',
+                price: !isNaN(priceVal) && priceVal > 0 ? priceVal : 0,
+                note: noteInput ? noteInput.value.trim() : '',
+                checked: false,
+                acquiredBy: null,
+                addedBy: author,
+                timestamp: Date.now()
+            };
+
+            db.ref('housewarming/' + id).set(payload);
+            broadcastPartnerActivity('housewarming', 'Novo Item na Casa Nova', `${author} adicionou "${name}" em ${roomObj.label}`, { tab: 'housewarming', id: id });
+
+            nameInput.value = '';
+            if (priceInput) priceInput.value = '';
+            if (noteInput) noteInput.value = '';
+            showCustomMessage("Item adicionado ao Chá de Casa Nova!");
+        }
+
+        function toggleHousewarmingItem(id, currentStatus) {
+            const nextStatus = !currentStatus;
+            db.ref('housewarming/' + id).update({
+                checked: nextStatus,
+                acquiredBy: nextStatus ? (currentUser || 'Luiz') : null
+            });
+        }
+
+        function deleteHousewarmingItem(id) {
+            if (confirm("Remover este item do Chá de Casa Nova?")) {
+                db.ref('housewarming/' + id).remove();
+            }
+        }
+
+        function setHwFilter(f) {
+            currentHwFilter = f;
+            const btns = {
+                all: 'hw-filter-all',
+                pending: 'hw-filter-pending',
+                done: 'hw-filter-done',
+                alta: 'hw-filter-alta'
+            };
+            Object.keys(btns).forEach(key => {
+                const b = document.getElementById(btns[key]);
+                if (!b) return;
+                if (key === f) {
+                    b.className = "px-3.5 py-1.5 rounded-full bg-brand text-white text-xs font-bold shadow-sm whitespace-nowrap transition-colors touch-manipulation";
+                } else {
+                    b.className = "px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap transition-colors touch-manipulation";
+                }
+            });
+            renderHousewarmingList();
+        }
+
+        function renderHousewarmingList() {
+            const listEl = document.getElementById('housewarmingList');
+            if (!listEl) return;
+
+            const totalCount = housewarmingItems.length;
+            const doneCount = housewarmingItems.filter(i => i.checked).length;
+            const pendingItems = housewarmingItems.filter(i => !i.checked);
+            const pendingCount = pendingItems.length;
+            const estPendingTotal = pendingItems.reduce((sum, i) => sum + (parseFloat(i.price) || 0), 0);
+            const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+            const progressTxt = document.getElementById('hw-progress-text');
+            if (progressTxt) progressTxt.innerText = `${doneCount} de ${totalCount} itens (${pct}%)`;
+            const progressBar = document.getElementById('hw-progress-bar');
+            if (progressBar) progressBar.style.width = `${pct}%`;
+            const pendingEl = document.getElementById('hw-pending-count');
+            if (pendingEl) pendingEl.innerText = pendingCount;
+            const doneEl = document.getElementById('hw-done-count');
+            if (doneEl) doneEl.innerText = doneCount;
+            const estEl = document.getElementById('hw-est-total');
+            if (estEl) estEl.innerText = `R$ ${estPendingTotal.toFixed(2).replace('.', ',')}`;
+
+            const searchQ = (document.getElementById('hw-search-input')?.value || '').toLowerCase().trim();
+            const filtered = housewarmingItems.filter(item => {
+                if (currentHwFilter === 'pending' && item.checked) return false;
+                if (currentHwFilter === 'done' && !item.checked) return false;
+                if (currentHwFilter === 'alta' && item.priority !== 'alta') return false;
+                if (searchQ) {
+                    const roomObj = HW_ROOMS.find(r => r.key === item.category);
+                    const haystack = `${item.name || ''} ${item.note || ''} ${item.addedBy || ''} ${roomObj ? roomObj.label : ''}`.toLowerCase();
+                    if (!haystack.includes(searchQ)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800/60 p-8 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 text-center flex flex-col items-center gap-2 text-slate-400">
+                        <i class="fa-solid fa-house-chimney text-3xl opacity-40"></i>
+                        <p class="text-sm font-semibold">${totalCount === 0 ? 'Nenhum item cadastrado ainda.' : 'Nenhum item encontrado neste filtro.'}</p>
+                        <p class="text-xs">Adicione o que vocês precisam para o novo lar acima.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            HW_ROOMS.forEach(room => {
+                const roomItems = filtered
+                    .filter(i => (i.category || 'outros') === room.key)
+                    .sort((a, b) => Number(a.checked) - Number(b.checked) || ((a.priority === 'alta' ? 0 : 1) - (b.priority === 'alta' ? 0 : 1)) || (b.timestamp || 0) - (a.timestamp || 0));
+
+                if (roomItems.length === 0) return;
+
+                const roomDone = roomItems.filter(i => i.checked).length;
+                html += `
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid ${room.icon} ${room.color}"></i> ${room.label}
+                            </h3>
+                            <span class="text-[10px] font-bold text-slate-400">${roomDone}/${roomItems.length}</span>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            ${roomItems.map(i => {
+                                const textClass = i.checked ? 'opacity-50 line-through text-slate-400' : 'text-slate-800 dark:text-white';
+                                const cardClass = i.checked ? 'bg-slate-100 dark:bg-slate-800/40 border-transparent' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm';
+                                const priceAmt = parseFloat(i.price) || 0;
+                                const priceBadge = priceAmt > 0
+                                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">R$ ${priceAmt.toFixed(2).replace('.', ',')}</span>`
+                                    : '';
+                                const priorityBadge = (i.priority === 'alta' && !i.checked)
+                                    ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-900/30 text-rose-500 border border-rose-200 dark:border-rose-800">Essencial</span>`
+                                    : '';
+                                const statusInfo = i.checked
+                                    ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold"><i class="fa-solid fa-check-double mr-0.5"></i> Garantido${i.acquiredBy ? ' (' + escapeHwHtml(i.acquiredBy) + ')' : ''}</span>`
+                                    : `<span><i class="fa-solid fa-user-plus mr-0.5"></i> ${escapeHwHtml(i.addedBy || 'Casal')}</span>`;
+
+                                return `
+                                    <div class="flex items-start gap-3 p-3.5 rounded-2xl border ${cardClass} transition-colors">
+                                        <button onclick="toggleHousewarmingItem('${i.id}', ${!!i.checked})" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors touch-manipulation ${i.checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-brand'}">
+                                            ${i.checked ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                                        </button>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <p class="text-sm font-bold ${textClass} transition-all break-words">${escapeHwHtml(i.name)}</p>
+                                                ${priorityBadge}
+                                                ${priceBadge}
+                                            </div>
+                                            ${i.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-words">${escapeHwHtml(i.note)}</p>` : ''}
+                                            <p class="text-[10px] font-semibold text-slate-400 mt-1">${statusInfo}</p>
+                                        </div>
+                                        <button onclick="deleteHousewarmingItem('${i.id}')" class="w-8 h-8 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex items-center justify-center shrink-0 touch-manipulation" title="Remover item">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            listEl.innerHTML = html;
         }
 
         // ==========================================
